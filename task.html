@@ -1,0 +1,1779 @@
+<DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FoodHub - Order Food Online</title>
+ 
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        height: 100%;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f9fafb;
+      }
+
+      input[type="radio"] {
+        display: none;
+      }
+
+      .app-container {
+        width: 100%;
+        max-width: 414px;
+        height: 700px;
+        margin: 40px auto;
+        background: white;
+        border-radius: 40px;
+        border: 15px solid #000;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      .app-header {
+        height: 44px;
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 12px;
+        font-weight: 600;
+        animation: slideDown 0.4s ease-out;
+      }
+
+      .time {
+        font-size: 12px;
+      }
+
+      .status {
+        display: flex;
+        gap: 4px;
+        font-size: 12px;
+      }
+
+      .main-content {
+        flex: 1;
+        overflow-y: auto;
+        background: #f9fafb;
+      }
+
+      .tab-pane {
+        display: none;
+        padding: 12px 16px;
+        animation: fadeIn 0.3s ease-out;
+      }
+
+      #tab-home:checked ~ .main-content .tab-home,
+      #tab-orders:checked ~ .main-content .tab-orders,
+      #tab-favorites:checked ~ .main-content .tab-favorites,
+      #tab-profile:checked ~ .main-content .tab-profile {
+        display: block;
+       
+      }
+
+      .bottom-nav {
+        height: 70px;
+        background: white;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: 10px;
+        animation: slideUp 0.4s ease-out 0.1s both;
+      }
+
+      .nav-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        color: #9ca3af;
+        font-size: 10px;
+        font-weight: 600;
+        flex: 1;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .nav-label:hover {
+        transform: scale(1.3);
+      }
+
+      .nav-icon {
+        font-size: 20px;
+      }
+
+      #tab-home:checked ~ .bottom-nav label[for="tab-home"],
+      #tab-orders:checked ~ .bottom-nav label[for="tab-orders"],
+      #tab-favorites:checked ~ .bottom-nav label[for="tab-favorites"],
+      #tab-profile:checked ~ .bottom-nav label[for="tab-profile"] {
+        color: #ff6b35;
+        animation: bounce 0.5s ease-out;
+      }
+
+      .banner {
+        background: linear-gradient(135deg, #ff6b35 0%, #e63946 100%);
+        border-radius: 20px;
+        height: 130px;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+        padding: 16px;
+        color: white;
+        animation: scaleIn 0.5s ease-out 0.1s both;
+        cursor: pointer;
+        transition: all 0.4s ease;
+      }
+
+      .banner-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          rgba(0, 0, 0, 0.65),
+          rgba(0, 0, 0, 0.25)
+        )
+      }
+
+      .banner-content {
+        position: relative;
+        z-index: 2;
+      }
+
+      .banner-label {
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #fbbf24;
+        margin-bottom: 4px;
+        animation: slideDown 0.4s ease-out 0.2s both;
+      }
+
+      .banner-title {
+        font-size: 15px;
+        font-weight: 900;
+        margin-bottom: 4px;
+        animation: slideUp 0.4s ease-out 0.3s both;
+        overflow: hidden;
+      }
+      .typing {
+        display: inline-block;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 900;
+        white-space: nowrap;
+        overflow: hidden;
+        border-right: 3px solid #fff;
+        animation:
+          typing 3s steps(13, end) infinite,
+          blink 0.7s step-end infinite;
+      }
+
+      .banner:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        animation: slideUp 0.3s ease-out;
+      }
+
+      .heading-icon {
+        display: inline-block;
+        animation: bounce 0.6s ease-out infinite;
+      }
+
+      .heading-text {
+        font-size: 11px;
+        font-weight: 900;
+        color: #111827;
+      }
+
+      .deals-row {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        margin-bottom: 16px;
+      }
+
+      .deal-card {
+        flex: 0 0 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        animation: slideUp 0.4s ease-out;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .deal-card:hover {
+        transform: scale(1.1) rotate(5deg);
+      }
+
+      .deal-image {
+        display: flex;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background-size: cover;
+        position: relative;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+
+      .deal-card:hover .deal-image {
+        transform: scale(1.15);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+      }
+
+      .deal-badge {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #dc2626;
+        color: white;
+        font-size: 8px;
+        font-weight: 900;
+        padding: 2px;
+        text-align: center;
+      }
+
+      .deal-name {
+        font-size: 9px;
+        color: #4b5563;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        margin-top: 16px;
+      }
+
+      .list-title {
+        font-size: 13px;
+        font-weight: 900;
+        color: #111827;
+        margin-bottom: 2px;
+      }
+
+      .list-subtitle {
+        font-size: 9px;
+        color: black;
+      }
+
+      .featured-card {
+        position: relative;
+        background: linear-gradient(135deg, #111827 0%, #374151 100%);
+        border-radius: 20px;
+        height: 160px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        animation: scaleIn 0.5s ease-out 0.15s both;
+        cursor: pointer;
+        transition: all 0.4s ease;
+      }
+
+      .featured-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .hero-img {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.5s ease;
+      }
+
+      .featured-card:hover .hero-img {
+        transform: scale(1.05);
+      }
+
+      .featured-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.8) 0%,
+          rgba(0, 0, 0, 0.15) 50%,
+          transparent
+        );
+        z-index: 1;
+      }
+
+      .featured-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #ff6b35;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 9px;
+        font-weight: 900;
+        z-index: 2;
+      }
+
+      .featured-content {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px;
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        z-index: 2;
+      }
+
+      .featured-subtitle {
+        font-size: 9px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .featured-title {
+        font-size: 14px;
+        font-weight: 900;
+        color: white;
+      }
+
+      .featured-meta {
+        display: flex;
+        gap: 8px;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.9);
+        margin-top: 4px;
+      }
+
+      .featured-rating {
+        color: #fbbf24;
+      }
+
+      .featured-time {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .featured-fee {
+        color: #4ade80;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding-bottom: 16px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        animation: slideUp 0.4s ease-out;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-image {
+        width: 100%;
+        height: 100px;
+        background-size: cover;
+        position: relative;
+        transition: transform 0.4s ease;
+      }
+
+      .card:hover .card-image {
+        transform: scale(1.08);
+      }
+
+      .card-badge {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        background: #ff6b35;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 7px;
+        font-weight: 900;
+      }
+
+      .card-body {
+        padding: 10px;
+      }
+
+      .card-title {
+        font-size: 11px;
+        font-weight: 900;
+        color: #111827;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-subtitle {
+        font-size: 9px;
+        color: #9ca3af;
+        margin-top: 2px;
+      }
+
+      .card-meta {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 8px;
+      }
+
+      .card-rating {
+        color: #fbbf24;
+        font-weight: 700;
+      }
+
+      .card-fee {
+        color: #4ade80;
+        font-weight: 700;
+      }
+
+      .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .order-card {
+        background: white;
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        animation: slideUp 0.4s ease-out;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .order-card:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+      }
+
+      .order-id {
+        font-size: 11px;
+        color: #ff6b35;
+        font-weight: 700;
+      }
+
+      .order-info {
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+
+      .order-summary {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 11px;
+        font-weight: 900;
+      }
+
+      .order-price {
+        color: #111827;
+      }
+
+      .user-header {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .user-avatar {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, #ff6b35, #fbbf24);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 24px;
+        flex-shrink: 0;
+        animation: scaleIn 0.4s ease-out;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .user-avatar:hover {
+        animation: rotate 0.6s ease-out;
+      }
+
+      .user-details {
+        flex: 1;
+      }
+
+      .user-name {
+        font-size: 13px;
+        font-weight: 900;
+        color: #111827;
+      }
+
+      .user-email {
+        font-size: 10px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+
+      .user-badge {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 8px;
+        font-weight: 900;
+        margin-top: 4px;
+      }
+
+      .settings-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .settings-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px;
+        background: white;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #111827;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        animation: slideUp 0.4s ease-out;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        width: 100%;
+        text-align: left;
+      }
+
+      .settings-item:hover {
+        background: #ff6b35;
+        color: white;
+        transform: translateX(8px);
+        box-shadow: 0 6px 20px rgba(255, 107, 53, 0.3);
+      }
+
+      .settings-item.settings-logout {
+        color: #ef4444;
+        margin-top: 12px;
+      }
+
+      .page-title {
+        font-size: 14px;
+        font-weight: 900;
+        margin-bottom: 12px;
+      }
+
+      .card {
+        animation: projectReveal linear both;
+        animation-timeline: view();
+      }
+
+      @keyframes projectReveal {
+        from {
+          opacity: 0;
+          transform: perspective(1700px) translateY(150px) scale(0.55);
+          filter: blur(10px);
+        }
+        60% {
+          transform: perspective(1700px) rotateY(-40deg) scale(0.55);
+        }
+        to {
+          opacity: 1;
+          transform: perspective(1700px) rotateY(0) rotateX(0) translateY(0)
+            scale(1);
+          filter: blur(0);
+        }
+      }
+      .card:nth-child(1) {
+        animation-range: entry 0% cover 30%;
+      }
+      .card:nth-child(2) {
+        animation-range: entry 0% cover 30%;
+      }
+      .card:nth-child(3) {
+        animation-range: entry 0% cover 30%;
+      }
+      .card:nth-child(4) {
+        animation-range: entry 0% cover 30%;
+      }
+      .card:nth-child(5) {
+        animation-range: entry 0% cover 20%;
+      }
+      .card:nth-child(6) {
+        animation-range: entry 0% cover 20%;
+      }
+      .card:nth-child(7) {
+        animation-range: entry 0% cover 20%;
+      }
+      .card:nth-child(8) {
+        animation-range: entry 0% cover 20%;
+      }
+      .deal-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .deal-card:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .deal-card:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+
+      .card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .card:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .card:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+
+      .card:nth-child(4) {
+        animation-delay: 0.25s;
+      }
+
+      .card:nth-child(5) {
+        animation-delay: 0.3s;
+      }
+
+      .card:nth-child(6) {
+        animation-delay: 0.35s;
+      }
+
+      .card:nth-child(7) {
+        animation-delay: 0.4s;
+      }
+
+      .card:nth-child(8) {
+        animation-delay: 0.45s;
+      }
+
+      .order-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .order-card:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .order-card:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+
+      .order-card:nth-child(4) {
+        animation-delay: 0.25s;
+      }
+
+      .order-card:nth-child(5) {
+        animation-delay: 0.3s;
+      }
+
+      .settings-item:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+
+      .settings-item:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .settings-item:nth-child(3) {
+        animation-delay: 0.2s;
+      }
+
+      .settings-item:nth-child(4) {
+        animation-delay: 0.25s;
+      }
+
+      .settings-item:nth-child(5) {
+        animation-delay: 0.3s;
+      }
+
+      .settings-item:nth-child(6) {
+        animation-delay: 0.35s;
+      }
+
+      .settings-item:nth-child(7) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes scaleIn {
+        from {
+          transform: scale(0.95);
+          opacity: 0;
+        }
+
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      @keyframes rotate {
+        from {
+          transform: rotate(0deg);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes typing {
+        0% {
+          width: 0;
+        }
+
+        40% {
+          width: 13ch;
+        }
+
+        70% {
+          width: 13ch;
+        }
+
+        100% {
+          width: 0;
+        }
+      }
+
+      @keyframes blink {
+        50% {
+          border-color: red;
+        }
+      }
+
+      .carousel-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        z-index: 0;
+      }
+
+      .slide-1 {
+        background-image: url("https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500&h=300&fit=crop");
+        animation: fadeSlide 5s infinite 0s;
+      }
+      .slide-2 {
+        background-image: url("https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500&h=300&fit=crop");
+        animation: fadeSlide 5s infinite 1s;
+      }
+      .slide-3 {
+        background-image: url("https://images.unsplash.com/photo-1499028344343-cd173ffc68a9?w=500&h=300&fit=crop");
+        animation: fadeSlide 5s infinite 2s;
+      }
+      .slide-4 {
+        background-image: url("https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=500&h=300&fit=crop");
+        animation: fadeSlide 5s infinite 3s;
+      }
+      .slide-5 {
+        background-image: url("https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&h=300&fit=crop");
+        animation: fadeSlide 5s infinite 4s;
+      }
+
+      @keyframes fadeSlide {
+        0% {
+          opacity: 0;
+        }
+        4% {
+          opacity: 1;
+        }
+        20% {
+          opacity: 1;
+        }
+        24% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .modal-toggle {
+        display: none;
+      }
+      .detail-modal {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f9fafb;
+        z-index: 100;
+        transform: translateY(100%);
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .btn-close-overlay {
+        position: absolute;
+        top: 44px;
+        left: 16px;
+        width: 36px;
+        height: 36px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: bold;
+        color: #111827;
+        cursor: pointer;
+        z-index: 10;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease;
+      }
+      .btn-close-overlay:hover {
+        transform: scale(1.5);
+      }
+      .overlay-header-image {
+        width: 100%;
+        height: 250px;
+        background-size: cover;
+        background-position: center;
+      }
+      .overlay-details {
+        background: white;
+        border-radius: 24px 24px 0 0;
+        margin-top: -24px;
+        padding: 24px;
+        flex: 1;
+        position: relative;
+      }
+      .overlay-title {
+        font-size: 24px;
+        font-weight: 900;
+        color: #111827;
+        margin-bottom: 8px;
+      }
+      .overlay-meta {
+        display: flex;
+        gap: 12px;
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 24px;
+      }
+      .overlay-section-heading {
+        font-size: 16px;
+        font-weight: 800;
+        color: #111827;
+        margin-bottom: 12px;
+      }
+      .ingredients-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ingredient-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f3f4f6;
+        border-radius: 12px;
+      }
+      .ingredient-emoji {
+        font-size: 20px;
+      }
+      .ingredient-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+      }
+      
+      #modal-burger:checked ~ .detail-modal.modal-burger,
+      #modal-crown:checked ~ .detail-modal.modal-crown,
+      #modal-smoky:checked ~ .detail-modal.modal-smoky,
+      #modal-double:checked ~ .detail-modal.modal-double,
+      #modal-juicy:checked ~ .detail-modal.modal-juicy,
+      #modal-tokyo:checked ~ .detail-modal.modal-tokyo,
+      #modal-sakura:checked ~ .detail-modal.modal-sakura,
+      #modal-nori:checked ~ .detail-modal.modal-nori {
+        transform: translateY(0);
+      }
+
+
+    </style>
+  </head>
+
+  <body>
+    <div class="app-container">
+      <input
+        type="radio"
+        id="modal-close"
+        name="modals"
+        class="modal-toggle"
+        checked
+      />
+      <input
+        type="radio"
+        id="modal-burger"
+        name="modals"
+        class="modal-toggle"
+      />
+      <input type="radio" id="modal-crown" name="modals" class="modal-toggle" />
+      <input type="radio" id="modal-smoky" name="modals" class="modal-toggle" />
+      <input
+        type="radio"
+        id="modal-double"
+        name="modals"
+        class="modal-toggle"
+      />
+      <input type="radio" id="modal-juicy" name="modals" class="modal-toggle" />
+      <input type="radio" id="modal-tokyo" name="modals" class="modal-toggle" />
+      <input
+        type="radio"
+        id="modal-sakura"
+        name="modals"
+        class="modal-toggle"
+      />
+      <input type="radio" id="modal-nori" name="modals" class="modal-toggle" />
+
+      <div class="app-header">
+        <span class="time">9:41</span>
+        <div class="status">📶 🔋</div>
+      </div>
+
+      <input type="radio" id="tab-home" name="tabs" checked />
+      <input type="radio" id="tab-orders" name="tabs" />
+      <input type="radio" id="tab-favorites" name="tabs" />
+      <input type="radio" id="tab-profile" name="tabs" />
+
+      <div class="main-content">
+        <div class="tab-pane tab-home">
+          <div class="banner">
+            <div class="carousel-slide slide-1"></div>
+            <div class="carousel-slide slide-2"></div>
+            <div class="carousel-slide slide-3"></div>
+            <div class="carousel-slide slide-4"></div>
+            <div class="carousel-slide slide-5"></div>
+            <div class="banner-overlay"></div>
+            <div class="banner-content">
+              <div class="banner-label">Limited Offer</div>
+              <div class="banner-title">
+                <span class="typing">Free Delivery</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <span class="heading-icon">🔥</span>
+            <span class="heading-text">Flash Deals</span>
+          </div>
+
+          <div class="deals-row">
+            <div class="deal-card">
+              <div
+                class="deal-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=100&h=100&fit=crop&quot;);
+                "
+              >
+                <span class="deal-badge">25% OFF</span>
+              </div>
+              <span class="deal-name">Napoli's</span>
+            </div>
+            <div class="deal-card">
+              <div
+                class="deal-image"
+                style="
+                  background-image: url(&quot;https://thumbs.dreamstime.com/b/roasted-root-vegetables-baking-dish-near-brick-oven-roasting-mixed-including-carrots-zucchini-onions-ceramic-406236711.jpg&quot;);
+                "
+              >
+                <span class="deal-badge">NEW</span>
+              </div>
+              <span class="deal-name">Brick Oven</span>
+            </div>
+            <div class="deal-card">
+              <div
+                class="deal-image"
+                style="
+                  background-image: url(&quot;https://tse4.mm.bing.net/th/id/OIP.iuuzoA07TfxCpmr08L1CpAHaKx?r=0&pid=Api&P=0&h=180&quot;);
+                "
+              >
+                <span class="deal-badge">Top</span>
+              </div>
+              <span class="deal-name">Woodfire</span>
+            </div>
+          </div>
+
+          <div class="list-header">
+            <div>
+              <div class="list-title">All Restaurants</div>
+              <div class="list-subtitle">50 places nearby</div>
+            </div>
+          </div>
+
+          <div class="featured-card">
+            <div class="carousel-slide slide-1"></div>
+            <div class="carousel-slide slide-2"></div>
+            <div class="carousel-slide slide-3"></div>
+            <div class="carousel-slide slide-4"></div>
+            <div class="carousel-slide slide-5"></div>
+            <div class="featured-overlay"></div>
+            <div class="featured-badge">25% OFF</div>
+            <div class="featured-content">
+              <div>
+                <div class="featured-subtitle">Pizza · Italian</div>
+                <div class="featured-title">Napoli's Artisan</div>
+                <div class="featured-meta">
+                  <span class="featured-rating">★ 4.9</span>
+                  <span class="featured-time">20–28m</span>
+                  <span class="featured-fee">Free</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cards-grid">
+            <label for="modal-burger" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&h=150&fit=crop&quot;);
+                "
+              >
+                <span class="card-badge">Fan Fave</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">The Burger Joint</div>
+                <div class="card-subtitle">American · Smash</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.8</span>
+                  <span>15–22m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-crown" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1550547660-d9450f859349?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Crown Patty</div>
+                <div class="card-subtitle">Burgers · Craft</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.9</span>
+                  <span>20–28m</span>
+                  <span>$1.49</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-smoky" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=200&h=150&fit=crop&quot;);
+                "
+              >
+                <span class="card-badge">10% OFF</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">Smoky Stacks</div>
+                <div class="card-subtitle">American · BBQ</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.6</span>
+                  <span>25–35m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-double" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=200&h=150&fit=crop&quot;);
+                "
+              >
+                <span class="card-badge">NEW</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">Double Down</div>
+                <div class="card-subtitle">Burgers · Diner</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.4</span>
+                  <span>20–30m</span>
+                  <span>$2.49</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-juicy" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1630431341973-02e1b662ec35?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Juicy Lucy's</div>
+                <div class="card-subtitle">Burgers · Gourmet</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.7</span>
+                  <span>18–25m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-tokyo" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=200&h=150&fit=crop&quot;);
+                "
+              >
+                <span class="card-badge">15% OFF</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">Tokyo Sushi</div>
+                <div class="card-subtitle">Japanese · Sushi</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.9</span>
+                  <span>30–40m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-sakura" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1611762687807-7cdd09aef422?w=200&h=150&fit=crop&quot;);
+                "
+              >
+                <span class="card-badge">Premium</span>
+              </div>
+              <div class="card-body">
+                <div class="card-title">Sakura Omakase</div>
+                <div class="card-subtitle">Japanese · Fine</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 5.0</span>
+                  <span>35–45m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </label>
+            <label for="modal-nori" class="card" style="display: block">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://tse1.mm.bing.net/th/id/OIP.YrTZGHCGcQrgW0SEuc4uSQHaLH?r=0&pid=Api&P=0&h=180&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Nori & Roll</div>
+                <div class="card-subtitle">Sushi · Fusion</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.7</span>
+                  <span>25–35m</span>
+                  <span>$2.99</span>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="tab-pane tab-orders">
+          <h2 class="page-title">Past Orders</h2>
+          <div class="orders-list">
+            <div class="order-card">
+              <div class="order-id">#ORD-4821</div>
+              <div class="order-info">Jun 16, 2026 • Napoli's</div>
+              <div class="order-summary">
+                <span>3 items</span>
+                <span class="order-price">$32.99</span>
+              </div>
+            </div>
+            <div class="order-card">
+              <div class="order-id">#ORD-4793</div>
+              <div class="order-info">Jun 12, 2026 • Tokyo Sushi</div>
+              <div class="order-summary">
+                <span>5 items</span>
+                <span class="order-price">$54.99</span>
+              </div>
+            </div>
+            <div class="order-card">
+              <div class="order-id">#ORD-4755</div>
+              <div class="order-info">Jun 8, 2026 • Burger Joint</div>
+              <div class="order-summary">
+                <span>2 items</span>
+                <span class="order-price">$28.99</span>
+              </div>
+            </div>
+            <div class="order-card">
+              <div class="order-id">#ORD-4721</div>
+              <div class="order-info">Jun 3, 2026 • Ramen Hiro</div>
+              <div class="order-summary">
+                <span>4 items</span>
+                <span class="order-price">$41.99</span>
+              </div>
+            </div>
+            <div class="order-card">
+              <div class="order-id">#ORD-4688</div>
+              <div class="order-info">May 29, 2026 • Smoke BBQ</div>
+              <div class="order-summary">
+                <span>6 items</span>
+                <span class="order-price">$68.99</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane tab-favorites">
+          <h2 class="page-title">Your Favorites</h2>
+          <div class="cards-grid">
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Tokyo Sushi</div>
+                <div class="card-subtitle">Japanese · Sushi</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.9</span>
+                  <span>30–40m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1544025162-d76694265947?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Smoke BBQ</div>
+                <div class="card-subtitle">BBQ · American</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.9</span>
+                  <span>35–50m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Sweet Spot</div>
+                <div class="card-subtitle">Desserts · Pastry</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.9</span>
+                  <span>20–30m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Burger Joint</div>
+                <div class="card-subtitle">American · Smash</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.8</span>
+                  <span>15–22m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1611762687807-7cdd09aef422?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Sakura</div>
+                <div class="card-subtitle">Japanese · Fine</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 5.0</span>
+                  <span>35–45m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div
+                class="card-image"
+                style="
+                  background-image: url(&quot;https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=200&h=150&fit=crop&quot;);
+                "
+              ></div>
+              <div class="card-body">
+                <div class="card-title">Spice Route</div>
+                <div class="card-subtitle">Indian · Curry</div>
+                <div class="card-meta">
+                  <span class="card-rating">★ 4.8</span>
+                  <span>30–40m</span>
+                  <span class="card-fee">Free</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane tab-profile">
+          <div class="user-header">
+            <div class="user-avatar">VN</div>
+            <div class="user-details">
+              <div class="user-name">K.Nagarjuna</div>
+              <div class="user-email">nagarjuna@gmail.com</div>
+              <span class="user-badge">🥇 Gold Member</span>
+            </div>
+          </div>
+
+          <div class="settings-menu">
+            <button class="settings-item">📝 Edit Profile</button>
+            <button class="settings-item">📍 Saved Addresses</button>
+            <button class="settings-item">💳 Payment Methods</button>
+            <button class="settings-item">🔔 Notifications</button>
+            <button class="settings-item">⚙️ Preferences</button>
+            <button class="settings-item">❓ Help & Support</button>
+            <button class="settings-item settings-logout">🚪 Log Out</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-burger">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">The Burger Joint</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.8</span>
+            <span>15–22 min</span>
+            <span style="color: #4ade80; font-weight: 700">Free Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥩</span
+              ><span class="ingredient-text">100% Angus Beef Patty</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧀</span
+              ><span class="ingredient-text">Cheddar Cheese</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥬</span
+              ><span class="ingredient-text">Fresh Lettuce</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍅</span
+              ><span class="ingredient-text">Sliced Tomatoes</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍞</span
+              ><span class="ingredient-text">Toasted Brioche Bun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-crown">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1550547660-d9450f859349?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Crown Patty</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.9</span>
+            <span>20–28 min</span>
+            <span>$1.49 Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍔</span
+              ><span class="ingredient-text">Double Craft Patty</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥓</span
+              ><span class="ingredient-text">Crispy Bacon</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧅</span
+              ><span class="ingredient-text">Caramelized Onions</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧀</span
+              ><span class="ingredient-text">Swiss Cheese</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍄</span
+              ><span class="ingredient-text">Truffle Mayo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-smoky">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Smoky Stacks</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.6</span>
+            <span>25–35 min</span>
+            <span style="color: #4ade80; font-weight: 700">Free Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥩</span
+              ><span class="ingredient-text">Smoked Brisket</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍯</span
+              ><span class="ingredient-text">House BBQ Sauce</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍞</span
+              ><span class="ingredient-text">Texas Toast</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥒</span
+              ><span class="ingredient-text">Pickles</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥗</span
+              ><span class="ingredient-text">Coleslaw</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-double">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Double Down</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.4</span>
+            <span>20–30 min</span>
+            <span>$2.49 Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥩</span
+              ><span class="ingredient-text">Double Beef Patty</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧀</span
+              ><span class="ingredient-text">Double American Cheese</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍅</span
+              ><span class="ingredient-text">Tomatoes & Lettuce</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥫</span
+              ><span class="ingredient-text">Secret Sauce</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍞</span
+              ><span class="ingredient-text">Sesame Seed Bun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-juicy">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1630431341973-02e1b662ec35?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Juicy Lucy's</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.7</span>
+            <span>18–25 min</span>
+            <span style="color: #4ade80; font-weight: 700">Free Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧀</span
+              ><span class="ingredient-text">Cheese-Stuffed Patty</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥓</span
+              ><span class="ingredient-text">Smoked Bacon</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥬</span
+              ><span class="ingredient-text">Crisp Iceberg Lettuce</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🧅</span
+              ><span class="ingredient-text">Red Onions</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍞</span
+              ><span class="ingredient-text">Artisan Bun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-tokyo">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Tokyo Sushi</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.9</span>
+            <span>30–40 min</span>
+            <span style="color: #4ade80; font-weight: 700">Free Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍣</span
+              ><span class="ingredient-text">Fresh Salmon & Tuna</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍚</span
+              ><span class="ingredient-text">Vinegared Rice</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🌿</span
+              ><span class="ingredient-text">Nori (Seaweed)</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥑</span
+              ><span class="ingredient-text">Avocado & Cucumber</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🟢</span
+              ><span class="ingredient-text">Wasabi & Soy Sauce</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-sakura">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://images.unsplash.com/photo-1611762687807-7cdd09aef422?w=500&h=400&fit=crop&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Sakura Omakase</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 5.0</span>
+            <span>35–45 min</span>
+            <span style="color: #4ade80; font-weight: 700">Free Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🐟</span
+              ><span class="ingredient-text">Premium Yellowtail</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🦐</span
+              ><span class="ingredient-text">Sweet Shrimp (Amaebi)</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥢</span
+              ><span class="ingredient-text">Hand-Grated Wasabi</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍚</span
+              ><span class="ingredient-text">Akazu Sushi Rice</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">✨</span
+              ><span class="ingredient-text">Edible Gold Leaf</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-modal modal-nori">
+        <label for="modal-close" class="btn-close-overlay">✕</label>
+        <div
+          class="overlay-header-image"
+          style="
+            background-image: url(&quot;https://tse1.mm.bing.net/th/id/OIP.YrTZGHCGcQrgW0SEuc4uSQHaLH?r=0&pid=Api&P=0&h=180&quot;);
+          "
+        ></div>
+        <div class="overlay-details">
+          <h1 class="overlay-title">Nori & Roll</h1>
+          <div class="overlay-meta">
+            <span style="color: #fbbf24; font-weight: 700">★ 4.7</span>
+            <span>25–35 min</span>
+            <span>$2.99 Delivery</span>
+          </div>
+          <h2 class="overlay-section-heading">Ingredients</h2>
+          <div class="ingredients-list">
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍤</span
+              ><span class="ingredient-text">Tempura Shrimp</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🦀</span
+              ><span class="ingredient-text">Spicy Crab Meat</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🥒</span
+              ><span class="ingredient-text">Cucumber</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🍯</span
+              ><span class="ingredient-text">Eel Sauce & Spicy Mayo</span>
+            </div>
+            <div class="ingredient-row">
+              <span class="ingredient-emoji">🌰</span
+              ><span class="ingredient-text">Sesame Seeds</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <label for="tab-home" class="nav-label">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </label>
+        <label for="tab-orders" class="nav-label">
+          <span class="nav-icon">📦</span>
+          <span>Orders</span>
+        </label>
+        <label for="tab-favorites" class="nav-label">
+          <span class="nav-icon">❤️</span>
+          <span>Favorites</span>
+        </label>
+        <label for="tab-profile" class="nav-label">
+          <span class="nav-icon">👤</span>
+          <span>Profile</span>
+        </label>
+      </div>
+    </div>
+  </body>
+</html>
